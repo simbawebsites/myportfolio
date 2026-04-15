@@ -277,6 +277,15 @@
     color: var(--danger);
     font-weight: 700;
   }
+
+  .voice-diagnostics {
+    background: #fffdf4;
+    border: 1px solid #f2df9f;
+    color: #6c5714;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
 </style>
 </head>
 <body>
@@ -335,6 +344,7 @@
         <strong>"next objection"</strong>, <strong>"end call"</strong>.<br>
         No taps required after start.
       </div>
+      <div id="voiceDiagnostics" class="voice-diagnostics" hidden></div>
       <div id="supportWarning" class="support-warning" hidden></div>
     </section>
   </main>
@@ -402,7 +412,9 @@
     scoreHistory: [],
     voices: [],
     audioEnabled: false,
-    pendingLoopId: 0
+    pendingLoopId: 0,
+    micPermissionState: "unknown",
+    attemptedWaveformInit: false
   };
 
   const els = {
@@ -413,6 +425,7 @@
     waveCanvas: document.getElementById("waveCanvas"),
     coachPrompt: document.getElementById("coachPrompt"),
     liveIndicator: document.getElementById("liveIndicator"),
+    voiceDiagnostics: document.getElementById("voiceDiagnostics"),
     supportWarning: document.getElementById("supportWarning"),
     scoreScript: document.getElementById("scoreScript"),
     scorePronunciation: document.getElementById("scorePronunciation"),
@@ -542,6 +555,12 @@
     els.coachPrompt.innerHTML = text;
   }
 
+  function setDiagnostics(text, isVisible = true) {
+    if (!els.voiceDiagnostics) return;
+    els.voiceDiagnostics.textContent = text;
+    els.voiceDiagnostics.hidden = !isVisible;
+  }
+
   function setLiveStatus(text, isActive) {
     els.liveIndicator.innerHTML = `<span class="dot"></span>${text}`;
     els.liveIndicator.style.color = isActive ? "#34913d" : "#6d7270";
@@ -558,6 +577,33 @@
   function setLiveTranscript(text, muted = false) {
     els.liveTranscript.textContent = text;
     els.liveTranscript.classList.toggle("muted", muted);
+  }
+
+  async function probeMicrophonePermission() {
+    if (!navigator.permissions?.query) return;
+    try {
+      const permission = await navigator.permissions.query({ name: "microphone" });
+      state.micPermissionState = permission.state;
+      permission.onchange = () => {
+        state.micPermissionState = permission.state;
+      };
+    } catch (_error) {
+      // No-op: some browsers expose permissions but not microphone query.
+    }
+  }
+
+  async function maybeEnableWaveform() {
+    if (state.audioEnabled || state.attemptedWaveformInit) return;
+    if (state.micPermissionState !== "granted") return;
+    state.attemptedWaveformInit = true;
+    const enabled = await audioMonitor.ensureReady();
+    state.audioEnabled = enabled;
+    if (enabled) {
+      setDiagnostics("Voice diagnostics: mic stream connected. Waveform should react while listening.", true);
+      setLiveTranscript("Connected. Waveform active. Speak naturally.", true);
+      return;
+    }
+    setDiagnostics("Voice diagnostics: transcription can still work, but waveform access failed.", true);
   }
 
   function formatClock(seconds) {
@@ -761,6 +807,10 @@
         }
       };
 
+      recognizer.onaudiostart = () => onState("audio-started");
+      recognizer.onsoundstart = () => onState("sound-detected");
+      recognizer.onspeechstart = () => onState("speech-detected");
+
       recognizer.onresult = (event) => {
         let combinedFinal = "";
         let combinedInterim = "";
@@ -784,6 +834,7 @@
         } else {
           status = event.error || "error";
         }
+        onState(`error:${status}`);
       };
 
       recognizer.onend = () => {
@@ -804,6 +855,7 @@
     setPrompt(promptText);
     setLiveStatus("Listening", true);
     setLiveTranscript("Listening... start talking now.", true);
+    setDiagnostics("Voice diagnostics: starting recognizer...", true);
     const heard = await listenOnce({
       onInterim: (fullText, interimOnly) => {
         if (!fullText) return;
@@ -813,6 +865,16 @@
       onState: (listenState) => {
         if (listenState === "listening") {
           setLiveStatus("Listening", true);
+          setDiagnostics("Voice diagnostics: recognizer is listening.", true);
+        } else if (listenState === "audio-started") {
+          setDiagnostics("Voice diagnostics: microphone audio stream started.", true);
+        } else if (listenState === "sound-detected") {
+          setDiagnostics("Voice diagnostics: sound detected.", true);
+        } else if (listenState === "speech-detected") {
+          setDiagnostics("Voice diagnostics: speech detected, transcribing...", true);
+        } else if (listenState.startsWith("error:")) {
+          const errorCode = listenState.replace("error:", "");
+          setDiagnostics(`Voice diagnostics: recognition error "${errorCode}".`, true);
         }
       }
     });
@@ -820,8 +882,11 @@
     if (heard?.transcript) {
       addBubble("user", heard.transcript);
       setLiveTranscript(`Heard: ${heard.transcript}`, false);
+      setDiagnostics("Voice diagnostics: transcription captured successfully.", true);
+      await maybeEnableWaveform();
     } else if (heard?.status === "timeout" || heard?.status === "no-speech") {
       setLiveTranscript("No speech detected. Speak clearly and keep the mic permission enabled.", true);
+      setDiagnostics("Voice diagnostics: no speech recognized in time window.", true);
     }
     setLiveStatus("Connected", true);
     return heard;
@@ -835,17 +900,17 @@
     state.objectionIndex = 0;
     state.retryCount = 0;
     state.scoreHistory = [];
+    state.attemptedWaveformInit = false;
     els.transcript.innerHTML = "";
     updateScoreboard({ scriptScore: 0, pronunciationScore: 0, toneScore: 0, emphasisScore: 0 });
     startClock();
 
-    state.audioEnabled = await audioMonitor.ensureReady();
-    if (!state.audioEnabled) {
-      addBubble("coach", "Microphone energy analysis is unavailable, so tone scoring will use pace only.");
-      setLiveTranscript("Mic waveform unavailable. Allow microphone permission to enable live wave + tone feedback.", true);
-    } else {
-      setLiveTranscript("Connected. Waiting for your voice...", true);
-    }
+    // Important compatibility fix:
+    // Do not request a separate getUserMedia stream before recognition starts.
+    // On some mobile browsers this can prevent speech recognition from capturing voice.
+    state.audioEnabled = false;
+    setLiveTranscript("Connected. Waiting for your voice...", true);
+    setDiagnostics("Voice diagnostics: ready. Start speaking when listening begins.", true);
 
     setLiveStatus("Connected", true);
     addBubble("prospect", "Hi, this is Alex. Go ahead with your opener.");
@@ -981,6 +1046,7 @@
     addBubble("coach", `${message} Session score: ${average}%. Say "Call Prospect" by tapping the button to run another drill.`);
     setPrompt(`Session complete. Average score: <strong>${average}%</strong>. Tap <strong>Call Prospect</strong> to run the opener and objections again.`);
     setLiveTranscript("Session ended. Tap Call Prospect to start another live drill.", true);
+    setDiagnostics("Voice diagnostics: idle.", true);
     await speak(`${message} Session complete. Your average score was ${average} percent.`);
     els.startBtn.disabled = false;
   }
@@ -994,15 +1060,22 @@
       warnings.push("Microphone access requires HTTPS (or localhost). Open this app over HTTPS.");
     }
     if (!SpeechRecognitionCtor) {
-      warnings.push("Speech recognition is not available in this browser. Use a Chromium-based mobile browser for voice drills.");
+      warnings.push("Speech recognition is not available in this browser. Use desktop Chrome/Edge or Android Chrome. iOS browsers may not support Web Speech recognition.");
     }
     if (!window.speechSynthesis) {
       warnings.push("Speech synthesis is unavailable, so the app cannot talk back.");
     }
+    const ua = navigator.userAgent || "";
+    const isiOS = /iPhone|iPad|iPod/i.test(ua);
+    if (isiOS) {
+      warnings.push("iOS browsers often have limited speech-recognition support. If voice still fails, test on desktop Chrome/Edge.");
+    }
     if (warnings.length) {
       els.supportWarning.hidden = false;
       els.supportWarning.innerHTML = `<span class="danger">Voice feature warning:</span> ${warnings.join(" ")}`;
-      els.startBtn.disabled = true;
+      if (!SpeechRecognitionCtor || !isSecure) {
+        els.startBtn.disabled = true;
+      }
     }
   }
 
@@ -1020,6 +1093,7 @@
   window.speechSynthesis?.addEventListener?.("voiceschanged", loadVoices);
   loadVoices();
   audioMonitor.bindCanvas(els.waveCanvas);
+  probeMicrophonePermission();
   checkSupport();
 </script>
 </body>
