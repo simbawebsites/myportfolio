@@ -3,186 +3,877 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Neon Centered Navbar</title>
-
+<title>Script Drill - Voice Role-Play Trainer</title>
 <style>
-*{
-  margin:0; 
-  padding:0;
-  box-sizing:border-box;
-  font-family: 'Segoe UI', sans-serif;
-}
-
-/* BACKGROUND (FULL NEON GRADIENT) */
-  
-body{
-  min-height: 100vh;
-  display:flex; 
-  justify-content:center; 
-  align-items:center;
-  
-  background: radial-gradient(circle at center, #1a1a2e, #0f0f1a 70%);
-
-  /* prevents content from being hidden */
-  padding-top: 120px;
-
-}
-
-/* NEON NAVBAR */
-                              
-.navbar {
-  background: rgba(20, 20, 35, 0.8);
-  border-radius: 50px;
-  padding: 15px 40px;
-  border: 1px solid #ff00ff;
-  
-  box-shadow: 
-    0 0 10px #ff00ff, 
-    0 0 20px #ff00ff,
-    inset 0 0 10px rgba(255, 0, 255, 0.5);
-}
-
-/* FLEX LINKS */
-  
-.nav-links {
-  display: flex; 
-  list-style: none; 
-  gap: 40px; 
-}
-
-/* INDIVIDUAL LINKS */
-  
-.nav-links a {
-  text-decoration: none;
-  color: #00ffff; 
-  font-weight: 600; 
-  padding: 10px 0; 
-  position: relative; 
-  transition: 0.3s; 
-  text-shadow: 0 0 5px #00ffff; 
-}
-
-/* HOVER GLOW */
-  
-.nav-links a:hover {
-  color: #ff00ff;
-  text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
-
-/* HOVER UNDERLINE ANIMATION */
-  
-.nav-links a::after {
-  content: '';
-  position: absolute;
-  bottom: 0; 
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: #ff00ff;
-  transition: 0.3s;
-  box-shadow: 0 0 5px #ff00ff;
-}
-
-.nav-links a:hover::after {
-  width: 100px;
-}
-
-/* Navbar with Logo + links */
-.navbar {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-}
-
-/* Logo container */
-.logo {
-  display: flex;
-  align-items: center;
-}
-
-/* Neon SVG Logo Styling */
-.neon-logo circle {
-  fill: none;
-  stroke: #00ffff;
-  stroke-width: 8;
-  filter: drop-shadow(0 0 6px #00ffff)
-          drop-shadow(0 0 12px #00ffff); 
-  animation: neonPulse 2s infinite ease-in-out;
-}
-
-/* Pulse animation */
-@keyframes neonPulse {
-  0% {
-    stroke: #00ffff;
-    filter: drop-shadow(0 0 6px #00ffff)
-            drop-shadow(0 0 14px #00ffff)
-            drop-shadow(0 0 25px #00ffff)
-  }
-  50% {
-    stroke: #ff00ff;
-    filter: drop-shadow(0 0 8px #ff00ff)
-            drop-shadow(0 0 18px #ff00ff)
-            drop-shadow(0 0 35px #ff00ff)
-  }
-  100% {
-    stroke: #00ffff;
-    filter: drop-shadow(0 0 6px #00ffff) 
-            drop-shadow(0 0 14px #00ffff)
-            drop-shadow(0 0 25px #00ffff)
+  :root {
+    --bg: #f2f2ef;
+    --card: #ffffff;
+    --ink: #191b20;
+    --muted: #6d7270;
+    --green: #184c1f;
+    --green-soft: #e7f2e7;
+    --border: #d8dfd8;
+    --danger: #e11f4b;
   }
 
-/* make the navbar sticky */
-.navbar {
-  position: fixed; 
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 999;
+  * {
+    box-sizing: border-box;
+  }
 
-  /* optional: slight backdrop blur for a nicer floating effect */
-  backdrop-filter: blur(6px);
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
 
-/* glowing trail underneath */
-  .navbar::after {
-    content: "";
-    position: absolute;
-    bottom: -15px;
-    left: 0;
+  .phone {
     width: 100%;
-    height: 20px;
-    border-radius: 50px;
+    max-width: 460px;
+    background: var(--bg);
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
 
-    background: radial-gradient(
-      ellipse at center,
-      rgba(255, 0, 255, 0.6),
-      rgba(255, 0, 255, 0) 70%
-    ); 
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 4px;
+  }
 
-    filter: blur(10px);
-    opacity: 0.8;
-    pointer-events: none;
-  }  
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #34913d;
+    font-size: 1rem;
+  }
 
-}
-  
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #34913d;
+    box-shadow: 0 0 0 6px rgba(52, 145, 61, 0.14);
+  }
+
+  .scenario {
+    align-self: center;
+    margin-top: 6px;
+    background: #eff3ef;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 1.15rem;
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .avatar-wrap {
+    margin: 6px auto 2px;
+    width: 156px;
+    height: 156px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 20%, #2a6a33, var(--green));
+    display: grid;
+    place-items: center;
+    box-shadow: 0 18px 32px rgba(20, 51, 24, 0.2);
+  }
+
+  .avatar-inner {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background: #f7f8f9;
+    display: grid;
+    place-items: center;
+    font-size: 54px;
+  }
+
+  .timer {
+    text-align: center;
+    font-size: 2.1rem;
+    color: #335d37;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .coach-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+  }
+
+  .coach-name {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #2d6a35;
+    margin-bottom: 6px;
+  }
+
+  .coach-message {
+    font-size: 1.12rem;
+    line-height: 1.45;
+  }
+
+  .scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .score {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+
+  .score-label {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .score-value {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--green);
+  }
+
+  .transcript {
+    max-height: 280px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 6px;
+  }
+
+  .bubble {
+    max-width: 92%;
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 0.99rem;
+    line-height: 1.35;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+
+  .bubble.prospect {
+    align-self: flex-start;
+    border-color: #c8dccb;
+  }
+
+  .bubble.user {
+    align-self: flex-end;
+    background: var(--green-soft);
+    border-color: #cae2cd;
+  }
+
+  .bubble.coach {
+    align-self: flex-start;
+    background: #f7faf7;
+  }
+
+  .controls {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 8px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 999px;
+    padding: 18px 20px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #fff;
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+
+  .hint {
+    font-size: 0.92rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.45;
+    padding: 0 4px;
+  }
+
+  .support-warning {
+    background: #fff4f4;
+    border: 1px solid #ffd3d3;
+    color: #8f2424;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 0.92rem;
+  }
+
+  .danger {
+    color: var(--danger);
+    font-weight: 700;
+  }
 </style>
 </head>
-  
 <body>
-  
-<nav class="navbar">
-  <div class="logo">
-    <!-- Neon SVG Logo -->
-    <svg width="40" height="40" viewBox="0 0 100 100" class="neon-logo">
-      <circle cx="50" r="35" />
-    </svg>
-  </div>
-  
-  <ul class="nav-links">
-    <li><a href="#">Home</a></li>
-    <li><a href="#">About</a></li>
-    <li><a href="#">Contact</a></li>
-  </ul>
-</nav>
-  
+  <main class="phone">
+    <div class="status-row">
+      <span>Sales Script Coach</span>
+      <span id="liveIndicator" class="live-pill"><span class="dot"></span>Ready</span>
+    </div>
+
+    <div class="scenario">Learning: Expired Listing Objections</div>
+
+    <div class="avatar-wrap">
+      <div class="avatar-inner" aria-hidden="true">🐰</div>
+    </div>
+    <div id="timer" class="timer">00:00</div>
+
+    <section class="coach-card">
+      <div class="coach-name">Alex (Role-Play Partner)</div>
+      <div id="coachPrompt" class="coach-message">
+        Tap <strong>Call Prospect</strong>, then run your opener by voice. After that, I will throw objections and coach your delivery.
+      </div>
+    </section>
+
+    <section class="scores" aria-live="polite">
+      <div class="score">
+        <div class="score-label">Script Match</div>
+        <div id="scoreScript" class="score-value">--</div>
+      </div>
+      <div class="score">
+        <div class="score-label">Pronunciation</div>
+        <div id="scorePronunciation" class="score-value">--</div>
+      </div>
+      <div class="score">
+        <div class="score-label">Tone & Pace</div>
+        <div id="scoreTone" class="score-value">--</div>
+      </div>
+      <div class="score">
+        <div class="score-label">Word Emphasis</div>
+        <div id="scoreEmphasis" class="score-value">--</div>
+      </div>
+    </section>
+
+    <section id="transcript" class="transcript" aria-live="polite"></section>
+
+    <section class="controls">
+      <button id="startBtn" class="btn btn-primary">Call Prospect</button>
+      <div class="hint">
+        Voice commands during a call: <strong>"I don't know"</strong>, <strong>"repeat that"</strong>,
+        <strong>"next objection"</strong>, <strong>"end call"</strong>.<br>
+        No taps required after start.
+      </div>
+      <div id="supportWarning" class="support-warning" hidden></div>
+    </section>
+  </main>
+
+<script>
+  const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  const TRAINING_FLOW = {
+    opener: {
+      title: "Expired Listing Opener",
+      script: "Hi, is this [name]? This is [your name], I am a local real estate agent. I am sure you know that your house came off the market today, and I am calling because I am confident I can sell your house. I would like to meet for 20 minutes and show you what I do differently.",
+      mustInclude: [
+        "local real estate agent",
+        "came off the market",
+        "confident i can sell your house",
+        "20 minutes"
+      ],
+      emphasisWords: ["confident", "sell", "20 minutes", "differently"]
+    },
+    objections: [
+      {
+        objection: "I'm not selling anymore.",
+        handler: "So, you are going to keep it off the market then? When do you think you might put it back for sale? If you were absolutely confident that your house would sell, would you put it back on the market now?",
+        mustInclude: [
+          "keep it off the market",
+          "put it back for sale",
+          "absolutely confident",
+          "would sell"
+        ],
+        emphasisWords: ["confident", "sell", "now"]
+      },
+      {
+        objection: "I am going to hire the same agent, and I am just going to wait until later in the year to sell.",
+        handler: "Have you already signed a new contract yet? Before you sign another multi-month contract for thousands of dollars, let me meet with you for 20 minutes and show you what I do differently to get houses sold. Also, because many owners wait until later, more listings hit the market and that creates more competition for your home.",
+        mustInclude: [
+          "signed a new contract",
+          "multi-month contract",
+          "20 minutes",
+          "more competition"
+        ],
+        emphasisWords: ["thousands", "20 minutes", "differently", "competition"]
+      },
+      {
+        objection: "I'm just going to wait until later in the year to sell.",
+        handler: "I understand. When do you think you might be ready? If you could sell now without being inconvenienced and potentially sell faster and for more money than waiting, would you consider it? There is a strong window of opportunity now because inventory is lower, and waiting can bring heavier competition.",
+        mustInclude: [
+          "when do you think you might be ready",
+          "sell now",
+          "faster and for more money",
+          "inventory is lower",
+          "competition"
+        ],
+        emphasisWords: ["opportunity", "faster", "more money", "competition"]
+      }
+    ]
+  };
+
+  const state = {
+    sessionActive: false,
+    awaiting: null,
+    objectionIndex: 0,
+    retryCount: 0,
+    timerIntervalId: null,
+    startedAtMs: 0,
+    scoreHistory: [],
+    voices: [],
+    audioEnabled: false,
+    pendingLoopId: 0
+  };
+
+  const els = {
+    startBtn: document.getElementById("startBtn"),
+    timer: document.getElementById("timer"),
+    transcript: document.getElementById("transcript"),
+    coachPrompt: document.getElementById("coachPrompt"),
+    liveIndicator: document.getElementById("liveIndicator"),
+    supportWarning: document.getElementById("supportWarning"),
+    scoreScript: document.getElementById("scoreScript"),
+    scorePronunciation: document.getElementById("scorePronunciation"),
+    scoreTone: document.getElementById("scoreTone"),
+    scoreEmphasis: document.getElementById("scoreEmphasis")
+  };
+
+  const audioMonitor = {
+    stream: null,
+    context: null,
+    analyser: null,
+    source: null,
+    data: null,
+    rafId: null,
+    samples: [],
+    startedAtMs: 0,
+
+    async ensureReady() {
+      if (this.analyser) return true;
+      if (!navigator.mediaDevices?.getUserMedia) return false;
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        this.context = new (window.AudioContext || window.webkitAudioContext)();
+        this.analyser = this.context.createAnalyser();
+        this.analyser.fftSize = 2048;
+        this.source = this.context.createMediaStreamSource(this.stream);
+        this.source.connect(this.analyser);
+        this.data = new Uint8Array(this.analyser.fftSize);
+        return true;
+      } catch (_error) {
+        return false;
+      }
+    },
+
+    startSampling() {
+      if (!this.analyser) return;
+      this.samples = [];
+      this.startedAtMs = performance.now();
+      const tick = () => {
+        this.analyser.getByteTimeDomainData(this.data);
+        let sumSquares = 0;
+        for (let i = 0; i < this.data.length; i += 1) {
+          const normalized = (this.data[i] - 128) / 128;
+          sumSquares += normalized * normalized;
+        }
+        const rms = Math.sqrt(sumSquares / this.data.length);
+        this.samples.push(rms);
+        this.rafId = requestAnimationFrame(tick);
+      };
+      this.rafId = requestAnimationFrame(tick);
+    },
+
+    stopSampling() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+      }
+      const durationSec = Math.max((performance.now() - this.startedAtMs) / 1000, 0.1);
+      if (!this.samples.length) {
+        return { durationSec, avgRms: 0, peakRms: 0, dynamicRange: 0 };
+      }
+      const avgRms = this.samples.reduce((a, b) => a + b, 0) / this.samples.length;
+      const peakRms = Math.max(...this.samples);
+      return {
+        durationSec,
+        avgRms,
+        peakRms,
+        dynamicRange: Math.max(peakRms - avgRms, 0)
+      };
+    }
+  };
+
+  function setPrompt(text) {
+    els.coachPrompt.innerHTML = text;
+  }
+
+  function setLiveStatus(text, isActive) {
+    els.liveIndicator.innerHTML = `<span class="dot"></span>${text}`;
+    els.liveIndicator.style.color = isActive ? "#34913d" : "#6d7270";
+  }
+
+  function addBubble(kind, text) {
+    const bubble = document.createElement("article");
+    bubble.className = `bubble ${kind}`;
+    bubble.textContent = text;
+    els.transcript.appendChild(bubble);
+    els.transcript.scrollTop = els.transcript.scrollHeight;
+  }
+
+  function formatClock(seconds) {
+    const mins = Math.floor(seconds / 60).toString().padStart(2, "0");
+    const secs = Math.floor(seconds % 60).toString().padStart(2, "0");
+    return `${mins}:${secs}`;
+  }
+
+  function startClock() {
+    clearInterval(state.timerIntervalId);
+    state.startedAtMs = Date.now();
+    state.timerIntervalId = setInterval(() => {
+      const seconds = (Date.now() - state.startedAtMs) / 1000;
+      els.timer.textContent = formatClock(seconds);
+    }, 250);
+  }
+
+  function stopClock() {
+    clearInterval(state.timerIntervalId);
+  }
+
+  function normalize(text) {
+    return text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function levenshtein(a, b) {
+    const m = a.length;
+    const n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const dp = Array.from({ length: m + 1 }, (_, i) => Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i += 1) dp[i][0] = i;
+    for (let j = 0; j <= n; j += 1) dp[0][j] = j;
+    for (let i = 1; i <= m; i += 1) {
+      for (let j = 1; j <= n; j += 1) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + cost
+        );
+      }
+    }
+    return dp[m][n];
+  }
+
+  function similarityScore(source, target) {
+    const a = normalize(source);
+    const b = normalize(target);
+    if (!a || !b) return 0;
+    const maxLen = Math.max(a.length, b.length);
+    if (!maxLen) return 0;
+    return Math.max(0, 1 - levenshtein(a, b) / maxLen);
+  }
+
+  function phraseCoverage(utterance, mustInclude) {
+    const normalizedUtterance = normalize(utterance);
+    if (!mustInclude.length) return { score: 1, missing: [] };
+    const missing = mustInclude.filter((phrase) => !normalizedUtterance.includes(normalize(phrase)));
+    return {
+      score: (mustInclude.length - missing.length) / mustInclude.length,
+      missing
+    };
+  }
+
+  function scoreTone(metrics, wordsSpoken) {
+    const wpm = wordsSpoken > 0 ? wordsSpoken / (metrics.durationSec / 60) : 0;
+    const paceScore = clamp(1 - Math.abs(wpm - 140) / 120);
+    const energyScore = clamp((metrics.avgRms - 0.015) / 0.065);
+    const dynamicsScore = clamp(metrics.dynamicRange / 0.045);
+    const score = Math.round((paceScore * 0.45 + energyScore * 0.3 + dynamicsScore * 0.25) * 100);
+    return { score, wpm };
+  }
+
+  function clamp(value) {
+    return Math.max(0, Math.min(1, value));
+  }
+
+  function evaluateUtterance(utterance, target) {
+    const referenceScript = target.script || target.handler || "";
+    const scriptSimilarity = similarityScore(utterance, referenceScript);
+    const coverage = phraseCoverage(utterance, target.mustInclude || []);
+    const emphasis = phraseCoverage(utterance, target.emphasisWords || []);
+    const wordsSpoken = normalize(utterance).split(" ").filter(Boolean).length;
+    const audioMetrics = {
+      durationSec: 4,
+      avgRms: 0.02,
+      dynamicRange: 0.015,
+      ...(target.metrics || {})
+    };
+    const tone = scoreTone(audioMetrics, wordsSpoken);
+
+    const scriptScore = Math.round((scriptSimilarity * 0.6 + coverage.score * 0.4) * 100);
+    const pronunciationScore = Math.round((scriptSimilarity * 0.7 + coverage.score * 0.3) * 100);
+    const emphasisScore = Math.round((emphasis.score * 0.75 + clamp(audioMetrics.dynamicRange / 0.04) * 0.25) * 100);
+    const overall = Math.round(
+      scriptScore * 0.34 +
+      pronunciationScore * 0.26 +
+      tone.score * 0.2 +
+      emphasisScore * 0.2
+    );
+
+    return {
+      scriptScore,
+      pronunciationScore,
+      toneScore: tone.score,
+      emphasisScore,
+      overall,
+      coverageMissing: coverage.missing,
+      wpm: Math.round(tone.wpm || 0)
+    };
+  }
+
+  function updateScoreboard(scores) {
+    els.scoreScript.textContent = `${scores.scriptScore}%`;
+    els.scorePronunciation.textContent = `${scores.pronunciationScore}%`;
+    els.scoreTone.textContent = `${scores.toneScore}%`;
+    els.scoreEmphasis.textContent = `${scores.emphasisScore}%`;
+  }
+
+  function commandFrom(transcript) {
+    const text = normalize(transcript);
+    if (!text) return null;
+    if (text.includes("i dont know") || text.includes("i don t know") || text.includes("dont know") || text.includes("not sure")) return "unknown";
+    if (text.includes("repeat") || text.includes("say that again")) return "repeat";
+    if (text.includes("next objection") || text === "next") return "next";
+    if (text.includes("end call") || text.includes("hang up") || text.includes("stop session")) return "end";
+    return null;
+  }
+
+  function speak(text) {
+    return new Promise((resolve) => {
+      if (!window.speechSynthesis) {
+        resolve();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = 0.97;
+      utterance.pitch = 1;
+      if (state.voices.length) {
+        const preferred = state.voices.find((voice) =>
+          /en-US|en_US/i.test(voice.lang) && /female|samantha|zira|aria|allison|joanna/i.test(voice.name)
+        ) || state.voices.find((voice) => /en-US|en_US/i.test(voice.lang));
+        if (preferred) utterance.voice = preferred;
+      }
+      utterance.onend = () => resolve();
+      utterance.onerror = () => resolve();
+      window.speechSynthesis.speak(utterance);
+    });
+  }
+
+  function listenOnce(timeoutMs = 14000) {
+    return new Promise((resolve) => {
+      if (!SpeechRecognitionCtor) {
+        resolve({ transcript: "", status: "unsupported", metrics: {} });
+        return;
+      }
+      const recognizer = new SpeechRecognitionCtor();
+      recognizer.lang = "en-US";
+      recognizer.interimResults = true;
+      recognizer.continuous = false;
+      recognizer.maxAlternatives = 1;
+
+      let finalTranscript = "";
+      let status = "ok";
+      let done = false;
+      let monitorStarted = false;
+      const guard = setTimeout(() => {
+        status = "timeout";
+        recognizer.stop();
+      }, timeoutMs);
+
+      const finish = (resultStatus) => {
+        if (done) return;
+        done = true;
+        clearTimeout(guard);
+        const metrics = monitorStarted ? audioMonitor.stopSampling() : {};
+        resolve({
+          transcript: finalTranscript.trim(),
+          status: resultStatus || status,
+          metrics
+        });
+      };
+
+      recognizer.onstart = () => {
+        if (state.audioEnabled) {
+          monitorStarted = true;
+          audioMonitor.startSampling();
+        }
+      };
+
+      recognizer.onresult = (event) => {
+        let combined = "";
+        for (let i = 0; i < event.results.length; i += 1) {
+          combined += `${event.results[i][0].transcript} `;
+        }
+        finalTranscript = combined.trim();
+      };
+
+      recognizer.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          status = "permission";
+        } else if (event.error === "no-speech") {
+          status = "no-speech";
+        } else {
+          status = event.error || "error";
+        }
+      };
+
+      recognizer.onend = () => finish(status);
+
+      try {
+        recognizer.start();
+      } catch (_error) {
+        finish("failed");
+      }
+    });
+  }
+
+  async function coachAndListen(promptText) {
+    if (!state.sessionActive) return null;
+    setPrompt(promptText);
+    setLiveStatus("Listening", true);
+    const heard = await listenOnce();
+    if (!state.sessionActive) return null;
+    if (heard?.transcript) {
+      addBubble("user", heard.transcript);
+    }
+    setLiveStatus("Connected", true);
+    return heard;
+  }
+
+  async function startSession() {
+    const currentLoop = Date.now();
+    state.pendingLoopId = currentLoop;
+    state.sessionActive = true;
+    state.awaiting = "opener";
+    state.objectionIndex = 0;
+    state.retryCount = 0;
+    state.scoreHistory = [];
+    els.transcript.innerHTML = "";
+    updateScoreboard({ scriptScore: 0, pronunciationScore: 0, toneScore: 0, emphasisScore: 0 });
+    startClock();
+
+    state.audioEnabled = await audioMonitor.ensureReady();
+    if (!state.audioEnabled) {
+      addBubble("coach", "Microphone energy analysis is unavailable, so tone scoring will use pace only.");
+    }
+
+    setLiveStatus("Connected", true);
+    addBubble("prospect", "Hi, this is Alex. Go ahead with your opener.");
+    await speak("Hi, this is Alex. Go ahead with your opener.");
+    await runConversationLoop(currentLoop);
+  }
+
+  async function runConversationLoop(loopId) {
+    while (state.sessionActive && state.pendingLoopId === loopId) {
+      if (state.awaiting === "opener") {
+        const heard = await coachAndListen("Deliver your opener. If stuck, just say: I don't know.");
+        if (!heard) return;
+        const command = commandFrom(heard.transcript);
+        if (heard.status === "permission") {
+          addBubble("coach", "Microphone access is blocked. Allow microphone permission and start again.");
+          return endSession("Microphone permission blocked.");
+        }
+        if (command === "end") return endSession("Call ended.");
+        if (command === "unknown") {
+          const model = TRAINING_FLOW.opener.script;
+          addBubble("coach", `Model opener: ${model}`);
+          await speak(`No problem. Here's a clean opener. ${model}. Your turn, repeat it in your own words.`);
+          continue;
+        }
+        if (!heard.transcript || heard.status === "no-speech" || heard.status === "timeout") {
+          await speak("I did not catch that. Start with hello or hi and run your opener.");
+          continue;
+        }
+
+        const target = { ...TRAINING_FLOW.opener, metrics: heard.metrics };
+        const scores = evaluateUtterance(heard.transcript, target);
+        state.scoreHistory.push(scores);
+        updateScoreboard(scores);
+        if (scores.overall >= 67) {
+          addBubble("coach", `Strong opener. Script ${scores.scriptScore}%, tone ${scores.toneScore}%, emphasis ${scores.emphasisScore}%.`);
+          await speak("Great opener. Now I will start objection handling drills.");
+          state.awaiting = "objection";
+          continue;
+        }
+
+        const missing = scores.coverageMissing.length
+          ? `Missing pieces: ${scores.coverageMissing.slice(0, 2).join("; ")}. `
+          : "";
+        addBubble("coach", `${missing}Try again with stronger confidence and include your 20 minute close.`);
+        await speak(`Good effort. ${missing}Add confidence and your 20 minute close, then try opener again.`);
+        continue;
+      }
+
+      if (state.awaiting === "objection") {
+        if (state.objectionIndex >= TRAINING_FLOW.objections.length) {
+          return endSession("You finished all objections.");
+        }
+        const current = TRAINING_FLOW.objections[state.objectionIndex];
+        addBubble("prospect", current.objection);
+        await speak(current.objection);
+        state.awaiting = "handler";
+        continue;
+      }
+
+      if (state.awaiting === "handler") {
+        const current = TRAINING_FLOW.objections[state.objectionIndex];
+        const heard = await coachAndListen(`Handle objection ${state.objectionIndex + 1}. Voice only.`);
+        if (!heard) return;
+
+        const command = commandFrom(heard.transcript);
+        if (heard.status === "permission") {
+          addBubble("coach", "Microphone access is blocked. Allow microphone permission and start again.");
+          return endSession("Microphone permission blocked.");
+        }
+        if (command === "end") return endSession("Call ended.");
+        if (command === "repeat") {
+          addBubble("coach", "Repeating objection.");
+          await speak(current.objection);
+          continue;
+        }
+        if (command === "next") {
+          addBubble("coach", "Skipping to next objection.");
+          state.objectionIndex += 1;
+          state.retryCount = 0;
+          state.awaiting = "objection";
+          continue;
+        }
+        if (command === "unknown") {
+          addBubble("coach", `Handler you can use: ${current.handler}`);
+          await speak(`No problem. Use this objection handler. ${current.handler}. Repeat it back in your own words.`);
+          continue;
+        }
+        if (!heard.transcript || heard.status === "no-speech" || heard.status === "timeout") {
+          await speak("I didn't hear your handler. Try again now.");
+          continue;
+        }
+
+        const scores = evaluateUtterance(heard.transcript, { ...current, metrics: heard.metrics });
+        updateScoreboard(scores);
+        state.scoreHistory.push(scores);
+
+        const missingLead = scores.coverageMissing.length
+          ? `Missing: ${scores.coverageMissing.slice(0, 2).join("; ")}. `
+          : "";
+
+        if (scores.overall >= 67) {
+          addBubble("coach", `Nice handle. ${missingLead}Score ${scores.overall}%. Pace about ${scores.wpm} words per minute.`);
+          await speak("Nice objection handler. Let's go to the next one.");
+          state.objectionIndex += 1;
+          state.retryCount = 0;
+          state.awaiting = "objection";
+          continue;
+        }
+
+        state.retryCount += 1;
+        addBubble("coach", `${missingLead}Model handler: ${current.handler}`);
+        if (state.retryCount >= 2) {
+          await speak("I coached this one. We will move on and circle back in your next session.");
+          state.objectionIndex += 1;
+          state.retryCount = 0;
+          state.awaiting = "objection";
+          continue;
+        }
+        await speak(`Let's tighten it up. ${missingLead}Repeat this pattern. ${current.handler}`);
+      }
+    }
+  }
+
+  async function endSession(message) {
+    if (!state.sessionActive) return;
+    state.sessionActive = false;
+    stopClock();
+    setLiveStatus("Ready", false);
+    state.awaiting = null;
+    const average = state.scoreHistory.length
+      ? Math.round(state.scoreHistory.reduce((sum, score) => sum + score.overall, 0) / state.scoreHistory.length)
+      : 0;
+    addBubble("coach", `${message} Session score: ${average}%. Say "Call Prospect" by tapping the button to run another drill.`);
+    setPrompt(`Session complete. Average score: <strong>${average}%</strong>. Tap <strong>Call Prospect</strong> to run the opener and objections again.`);
+    await speak(`${message} Session complete. Your average score was ${average} percent.`);
+    els.startBtn.disabled = false;
+  }
+
+  function checkSupport() {
+    const warnings = [];
+    if (!SpeechRecognitionCtor) {
+      warnings.push("Speech recognition is not available in this browser. Use a Chromium-based mobile browser for voice drills.");
+    }
+    if (!window.speechSynthesis) {
+      warnings.push("Speech synthesis is unavailable, so the app cannot talk back.");
+    }
+    if (warnings.length) {
+      els.supportWarning.hidden = false;
+      els.supportWarning.innerHTML = `<span class="danger">Voice feature warning:</span> ${warnings.join(" ")}`;
+      els.startBtn.disabled = true;
+    }
+  }
+
+  function loadVoices() {
+    state.voices = window.speechSynthesis?.getVoices?.() || [];
+  }
+
+  els.startBtn.addEventListener("click", async () => {
+    if (state.sessionActive) return;
+    els.startBtn.disabled = true;
+    setPrompt("Connecting to prospect...");
+    await startSession();
+  });
+
+  window.speechSynthesis?.addEventListener?.("voiceschanged", loadVoices);
+  loadVoices();
+  checkSupport();
+</script>
 </body>
 </html>
