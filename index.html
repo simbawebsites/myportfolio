@@ -186,6 +186,43 @@
     background: #f7faf7;
   }
 
+  .live-audio {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .wave-wrap {
+    background: #f8faf7;
+    border: 1px dashed #bfd4c1;
+    border-radius: 16px;
+    padding: 8px;
+  }
+
+  .wave-canvas {
+    width: 100%;
+    height: 72px;
+    display: block;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #f9fcf9, #f2f7f2);
+  }
+
+  .live-transcript {
+    min-height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    padding: 10px 12px;
+    color: #2e5433;
+    font-size: 0.94rem;
+    line-height: 1.35;
+  }
+
+  .live-transcript.muted {
+    color: var(--muted);
+  }
+
   .controls {
     margin-top: auto;
     display: flex;
@@ -284,6 +321,13 @@
 
     <section id="transcript" class="transcript" aria-live="polite"></section>
 
+    <section class="live-audio" aria-live="polite">
+      <div class="wave-wrap">
+        <canvas id="waveCanvas" class="wave-canvas" width="420" height="72" aria-label="Microphone waveform"></canvas>
+      </div>
+      <div id="liveTranscript" class="live-transcript muted">Voice monitor ready. After "Call Prospect", this will show live speech as you talk.</div>
+    </section>
+
     <section class="controls">
       <button id="startBtn" class="btn btn-primary">Call Prospect</button>
       <div class="hint">
@@ -365,6 +409,8 @@
     startBtn: document.getElementById("startBtn"),
     timer: document.getElementById("timer"),
     transcript: document.getElementById("transcript"),
+    liveTranscript: document.getElementById("liveTranscript"),
+    waveCanvas: document.getElementById("waveCanvas"),
     coachPrompt: document.getElementById("coachPrompt"),
     liveIndicator: document.getElementById("liveIndicator"),
     supportWarning: document.getElementById("supportWarning"),
@@ -383,6 +429,58 @@
     rafId: null,
     samples: [],
     startedAtMs: 0,
+    canvas: null,
+    canvasCtx: null,
+
+    bindCanvas(canvas) {
+      this.canvas = canvas;
+      this.canvasCtx = canvas ? canvas.getContext("2d") : null;
+      this.drawFlatline();
+    },
+
+    drawFlatline() {
+      if (!this.canvasCtx || !this.canvas) return;
+      const ctx = this.canvasCtx;
+      const { width, height } = this.canvas;
+      ctx.clearRect(0, 0, width, height);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(24, 76, 31, 0.35)";
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(0, height / 2);
+      ctx.lineTo(width, height / 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    },
+
+    drawWaveform() {
+      if (!this.canvasCtx || !this.canvas || !this.data) return;
+      const ctx = this.canvasCtx;
+      const { width, height } = this.canvas;
+      ctx.clearRect(0, 0, width, height);
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = "rgba(24, 76, 31, 0.22)";
+      ctx.beginPath();
+      ctx.moveTo(0, height / 2);
+      ctx.lineTo(width, height / 2);
+      ctx.stroke();
+
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = "#1f6a2a";
+      ctx.beginPath();
+      const sliceWidth = width / this.data.length;
+      let x = 0;
+      for (let i = 0; i < this.data.length; i += 1) {
+        const y = (this.data[i] / 255) * height;
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+        x += sliceWidth;
+      }
+      ctx.stroke();
+    },
 
     async ensureReady() {
       if (this.analyser) return true;
@@ -414,6 +512,7 @@
         }
         const rms = Math.sqrt(sumSquares / this.data.length);
         this.samples.push(rms);
+        this.drawWaveform();
         this.rafId = requestAnimationFrame(tick);
       };
       this.rafId = requestAnimationFrame(tick);
@@ -423,6 +522,7 @@
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
       }
+      this.drawFlatline();
       const durationSec = Math.max((performance.now() - this.startedAtMs) / 1000, 0.1);
       if (!this.samples.length) {
         return { durationSec, avgRms: 0, peakRms: 0, dynamicRange: 0 };
@@ -453,6 +553,11 @@
     bubble.textContent = text;
     els.transcript.appendChild(bubble);
     els.transcript.scrollTop = els.transcript.scrollHeight;
+  }
+
+  function setLiveTranscript(text, muted = false) {
+    els.liveTranscript.textContent = text;
+    els.liveTranscript.classList.toggle("muted", muted);
   }
 
   function formatClock(seconds) {
@@ -610,7 +715,11 @@
     });
   }
 
-  function listenOnce(timeoutMs = 14000) {
+  function listenOnce({
+    timeoutMs = 14000,
+    onInterim = () => {},
+    onState = () => {}
+  } = {}) {
     return new Promise((resolve) => {
       if (!SpeechRecognitionCtor) {
         resolve({ transcript: "", status: "unsupported", metrics: {} });
@@ -626,6 +735,7 @@
       let status = "ok";
       let done = false;
       let monitorStarted = false;
+      onState("starting");
       const guard = setTimeout(() => {
         status = "timeout";
         recognizer.stop();
@@ -644,6 +754,7 @@
       };
 
       recognizer.onstart = () => {
+        onState("listening");
         if (state.audioEnabled) {
           monitorStarted = true;
           audioMonitor.startSampling();
@@ -651,11 +762,18 @@
       };
 
       recognizer.onresult = (event) => {
-        let combined = "";
+        let combinedFinal = "";
+        let combinedInterim = "";
         for (let i = 0; i < event.results.length; i += 1) {
-          combined += `${event.results[i][0].transcript} `;
+          const chunk = `${event.results[i][0].transcript}`.trim();
+          if (event.results[i].isFinal) {
+            combinedFinal += `${chunk} `;
+          } else {
+            combinedInterim += `${chunk} `;
+          }
         }
-        finalTranscript = combined.trim();
+        finalTranscript = `${combinedFinal}${combinedInterim}`.trim();
+        onInterim(finalTranscript, combinedInterim.trim());
       };
 
       recognizer.onerror = (event) => {
@@ -668,7 +786,10 @@
         }
       };
 
-      recognizer.onend = () => finish(status);
+      recognizer.onend = () => {
+        onState("ended");
+        finish(status);
+      };
 
       try {
         recognizer.start();
@@ -682,10 +803,25 @@
     if (!state.sessionActive) return null;
     setPrompt(promptText);
     setLiveStatus("Listening", true);
-    const heard = await listenOnce();
+    setLiveTranscript("Listening... start talking now.", true);
+    const heard = await listenOnce({
+      onInterim: (fullText, interimOnly) => {
+        if (!fullText) return;
+        const content = interimOnly ? `${fullText} ...` : fullText;
+        setLiveTranscript(content, false);
+      },
+      onState: (listenState) => {
+        if (listenState === "listening") {
+          setLiveStatus("Listening", true);
+        }
+      }
+    });
     if (!state.sessionActive) return null;
     if (heard?.transcript) {
       addBubble("user", heard.transcript);
+      setLiveTranscript(`Heard: ${heard.transcript}`, false);
+    } else if (heard?.status === "timeout" || heard?.status === "no-speech") {
+      setLiveTranscript("No speech detected. Speak clearly and keep the mic permission enabled.", true);
     }
     setLiveStatus("Connected", true);
     return heard;
@@ -706,6 +842,9 @@
     state.audioEnabled = await audioMonitor.ensureReady();
     if (!state.audioEnabled) {
       addBubble("coach", "Microphone energy analysis is unavailable, so tone scoring will use pace only.");
+      setLiveTranscript("Mic waveform unavailable. Allow microphone permission to enable live wave + tone feedback.", true);
+    } else {
+      setLiveTranscript("Connected. Waiting for your voice...", true);
     }
 
     setLiveStatus("Connected", true);
@@ -841,12 +980,19 @@
       : 0;
     addBubble("coach", `${message} Session score: ${average}%. Say "Call Prospect" by tapping the button to run another drill.`);
     setPrompt(`Session complete. Average score: <strong>${average}%</strong>. Tap <strong>Call Prospect</strong> to run the opener and objections again.`);
+    setLiveTranscript("Session ended. Tap Call Prospect to start another live drill.", true);
     await speak(`${message} Session complete. Your average score was ${average} percent.`);
     els.startBtn.disabled = false;
   }
 
   function checkSupport() {
     const warnings = [];
+    const isSecure =
+      window.isSecureContext ||
+      ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    if (!isSecure) {
+      warnings.push("Microphone access requires HTTPS (or localhost). Open this app over HTTPS.");
+    }
     if (!SpeechRecognitionCtor) {
       warnings.push("Speech recognition is not available in this browser. Use a Chromium-based mobile browser for voice drills.");
     }
@@ -873,6 +1019,7 @@
 
   window.speechSynthesis?.addEventListener?.("voiceschanged", loadVoices);
   loadVoices();
+  audioMonitor.bindCanvas(els.waveCanvas);
   checkSupport();
 </script>
 </body>
