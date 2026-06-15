@@ -1,0 +1,41 @@
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="/" class="brand">
+          <span class="brand-mark">◆</span>
+          <span class="brand-name">Creative<span>Talent</span></span>
+        </a>
+        <p>Book local creative talent fast.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h4>Explore</h4>
+          <a href="/browse">Browse Talent</a>
+          <a href="/inquiry">Book Talent</a>
+          <a href="/signup">Join as Talent</a>
+        </div>
+        <div>
+          <h4>Categories</h4>
+          <% categories.slice(0, 4).forEach(function(c) { %>
+            <a href="/browse?category=<%= c.slug %>"><%= c.name %></a>
+          <% }) %>
+        </div>
+        <div>
+          <h4>Account</h4>
+          <% if (currentUser) { %>
+            <a href="<%= currentUser.role === 'admin' ? '/admin' : '/dashboard' %>">Dashboard</a>
+            <a href="/logout">Log Out</a>
+          <% } else { %>
+            <a href="/login">Log In</a>
+            <a href="/signup">Sign Up</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <%= new Date().getFullYear() %> Creative Talent Marketplace. MVP demo.</span>
+    </div>
+  </footer>
+</body>
+</html>

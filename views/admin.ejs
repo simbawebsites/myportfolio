@@ -1,0 +1,133 @@
+<%- include('partials/head') %>
+
+<div class="container" style="padding:40px 20px;">
+  <div class="section-head-row">
+    <div><h1>Admin Dashboard</h1><p style="margin-top:6px;">Manage talent profiles and booking inquiries.</p></div>
+  </div>
+
+  <div class="stat-cards">
+    <div class="stat-card"><strong><%= stats.talent %></strong><span>Total talent</span></div>
+    <div class="stat-card"><strong><%= stats.pending %></strong><span>Pending approval</span></div>
+    <div class="stat-card"><strong><%= stats.inquiries %></strong><span>Total inquiries</span></div>
+    <div class="stat-card"><strong><%= stats.newInquiries %></strong><span>New inquiries</span></div>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="active" data-tab="talent">Talent profiles (<%= talent.length %>)</button>
+    <button data-tab="inquiries">Booking inquiries (<%= inquiries.length %>)</button>
+  </div>
+
+  <!-- TALENT TAB -->
+  <div id="tab-talent">
+    <% if (talent.length === 0) { %>
+      <div class="empty"><div class="ico">🧑‍🎨</div><h3>No talent yet</h3></div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Talent</th><th>Category</th><th>Location</th><th>Rate</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <% talent.forEach(function(t){ %>
+              <tr>
+                <td>
+                  <div class="cell-talent">
+                    <% if (t.profile_photo) { %><img src="<%= t.profile_photo %>" alt="" /><% } else { %><span class="cell-avatar">◆</span><% } %>
+                    <div>
+                      <strong><%= t.name %></strong><br />
+                      <span style="color:var(--ink-faint);font-size:0.8rem;"><%= t.user_email || '—' %></span>
+                    </div>
+                  </div>
+                </td>
+                <td><%= t.category_name || '—' %></td>
+                <td><%= t.location || '—' %></td>
+                <td><%= t.starting_rate || '—' %></td>
+                <td>
+                  <% if (t.approved) { %><span class="pill pill-approved">Approved</span><% } else { %><span class="pill pill-pending">Pending</span><% } %>
+                  <% if (t.featured) { %><br /><span class="pill pill-featured" style="margin-top:4px;">★ Featured</span><% } %>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <% if (t.approved) { %>
+                      <form method="post" action="/admin/talent/<%= t.id %>/unapprove"><button class="btn btn-outline btn-sm">Unapprove</button></form>
+                    <% } else { %>
+                      <form method="post" action="/admin/talent/<%= t.id %>/approve"><button class="btn btn-primary btn-sm">Approve</button></form>
+                    <% } %>
+                    <form method="post" action="/admin/talent/<%= t.id %>/feature"><button class="btn btn-outline btn-sm"><%= t.featured ? 'Unfeature' : 'Feature' %></button></form>
+                    <a href="/admin/talent/<%= t.id %>/edit" class="btn btn-outline btn-sm">Edit</a>
+                    <a href="/talent/<%= t.id %>" class="btn btn-ghost btn-sm">View</a>
+                    <form method="post" action="/admin/talent/<%= t.id %>/delete" onsubmit="return confirm('Delete this talent profile and account? This cannot be undone.');"><button class="btn btn-danger btn-sm">Delete</button></form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- INQUIRIES TAB -->
+  <div id="tab-inquiries" class="hide">
+    <% if (inquiries.length === 0) { %>
+      <div class="empty"><div class="ico">📬</div><h3>No inquiries yet</h3></div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Customer</th><th>For</th><th>Project</th><th>Date</th><th>Budget</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <% inquiries.forEach(function(i){ %>
+              <tr>
+                <td>
+                  <strong><%= i.customer_name %></strong><br />
+                  <span style="color:var(--ink-faint);font-size:0.8rem;"><a href="mailto:<%= i.email %>"><%= i.email %></a><%= i.phone ? ' · ' + i.phone : '' %></span>
+                  <% if (i.location) { %><br /><span style="color:var(--ink-faint);font-size:0.8rem;">📍 <%= i.location %></span><% } %>
+                </td>
+                <td>
+                  <% if (i.talent_name) { %><a href="/talent/<%= i.talent_id %>"><%= i.talent_name %></a><% } else if (i.category_name) { %><%= i.category_name %><% } else { %><span style="color:var(--ink-faint);">Any</span><% } %>
+                </td>
+                <td>
+                  <%= i.project_type || '—' %>
+                  <% if (i.message) { %><div class="inq-msg" style="font-size:0.82rem;margin-top:4px;"><%= i.message %></div><% } %>
+                </td>
+                <td><%= i.date_needed || '—' %></td>
+                <td><%= i.budget || '—' %></td>
+                <td><span class="pill pill-<%= i.status %>"><%= i.status %></span></td>
+                <td>
+                  <div class="row-actions">
+                    <form method="post" action="/admin/inquiry/<%= i.id %>/status" class="status-form">
+                      <select name="status" onchange="this.form.submit()">
+                        <option value="new" <%= i.status==='new'?'selected':'' %>>New</option>
+                        <option value="contacted" <%= i.status==='contacted'?'selected':'' %>>Contacted</option>
+                        <option value="closed" <%= i.status==='closed'?'selected':'' %>>Closed</option>
+                      </select>
+                    </form>
+                    <form method="post" action="/admin/inquiry/<%= i.id %>/delete" onsubmit="return confirm('Delete this inquiry?');"><button class="btn btn-danger btn-sm">Delete</button></form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+  (function(){
+    var btns = document.querySelectorAll('.admin-tabs button');
+    var panels = { talent: document.getElementById('tab-talent'), inquiries: document.getElementById('tab-inquiries') };
+    var initial = location.hash === '#inquiries' ? 'inquiries' : 'talent';
+    function show(tab){
+      Object.keys(panels).forEach(function(k){ panels[k].classList.toggle('hide', k !== tab); });
+      btns.forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tab); });
+    }
+    btns.forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.tab); history.replaceState(null,'','#'+b.dataset.tab); }); });
+    show(initial);
+  })();
+</script>
+
+<%- include('partials/footer') %>

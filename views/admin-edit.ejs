@@ -1,0 +1,28 @@
+<%- include('partials/head') %>
+
+<div class="container form-wrap" style="max-width:900px;">
+  <a href="/admin" class="back-link">← Back to admin</a>
+  <div class="section-head" style="margin-bottom:24px;">
+    <h1>Edit: <%= profile.name %></h1>
+  </div>
+
+  <form method="post" action="/admin/talent/<%= profile.id %>/edit" enctype="multipart/form-data" class="form-card">
+    <div class="form-grid">
+      <div class="field">
+        <label class="checkbox-row"><input type="checkbox" name="approved" value="1" <%= profile.approved ? 'checked' : '' %> /> Approved (visible publicly)</label>
+      </div>
+      <div class="field">
+        <label class="checkbox-row"><input type="checkbox" name="featured" value="1" <%= profile.featured ? 'checked' : '' %> /> Featured on homepage</label>
+      </div>
+    </div>
+
+    <%- include('partials/profile-form-fields', { p: profile }) %>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save profile</button>
+      <a href="/admin" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,107 @@
+<%- include('partials/head') %>
+
+<section class="profile-hero">
+  <div class="container">
+    <a href="/browse" class="back-link">← Back to browse</a>
+    <% if (!talent.approved) { %>
+      <div class="flash flash-error" style="margin-bottom:18px;">This profile is pending approval and is only visible to you and admins.</div>
+    <% } %>
+    <div class="profile-top">
+      <% if (talent.profile_photo) { %>
+        <img class="profile-avatar" src="<%= talent.profile_photo %>" alt="<%= talent.name %>" />
+      <% } else { %>
+        <div class="profile-avatar placeholder"><%= talent.category_icon || '◆' %></div>
+      <% } %>
+      <div>
+        <span class="cat-tag"><%= talent.category_name || 'Creative' %></span>
+        <h1><%= talent.name %></h1>
+        <div class="profile-meta">
+          <% if (talent.location) { %><span>📍 <%= talent.location %></span><% } %>
+          <% if (talent.starting_rate) { %><span>💰 From <%= talent.starting_rate %></span><% } %>
+          <% if (talent.featured) { %><span>★ Featured</span><% } %>
+        </div>
+        <div class="profile-actions">
+          <a href="/inquiry?talent=<%= talent.id %>" class="btn btn-primary">Send Booking Inquiry</a>
+          <% if (talent.contact_email) { %><a href="mailto:<%= talent.contact_email %>" class="btn btn-outline">Email</a><% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="profile-layout">
+    <div>
+      <% if (talent.bio) { %>
+        <div class="block prose">
+          <h2>About</h2>
+          <p><%= talent.bio %></p>
+        </div>
+      <% } %>
+
+      <% if (talent.services) { %>
+        <div class="block">
+          <h2 style="font-size:1.4rem;margin-bottom:12px;">Services offered</h2>
+          <div class="tag-list">
+            <% talent.services.split(',').map(function(s){return s.trim()}).filter(Boolean).forEach(function(s){ %>
+              <span class="tag"><%= s %></span>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (talent.portfolioItems && talent.portfolioItems.length) { %>
+        <div class="block">
+          <h2 style="font-size:1.4rem;margin-bottom:12px;">Portfolio</h2>
+          <% var images = talent.portfolioItems.filter(function(p){return p.type==='image'}); %>
+          <% var links = talent.portfolioItems.filter(function(p){return p.type!=='image'}); %>
+          <% if (images.length) { %>
+            <div class="portfolio-grid">
+              <% images.forEach(function(p){ %>
+                <figure><a href="<%= p.url %>" target="_blank" rel="noopener"><img src="<%= p.url %>" alt="<%= p.caption || 'Portfolio item' %>" loading="lazy" /></a></figure>
+              <% }) %>
+            </div>
+          <% } %>
+          <% if (links.length) { %>
+            <div class="portfolio-links">
+              <% links.forEach(function(p){ %>
+                <a href="<%= p.url %>" target="_blank" rel="noopener"><%= p.type === 'video' ? '🎬' : '🔗' %> <%= p.caption || p.url %></a>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <aside>
+      <div class="sidecard">
+        <% if (talent.starting_rate) { %>
+          <div class="rate"><%= talent.starting_rate %> <span>starting rate</span></div>
+          <hr />
+        <% } %>
+        <% if (talent.availability) { %>
+          <div style="margin-bottom:14px;">
+            <div class="detail-row" style="padding-bottom:2px;"><span class="k">Availability</span></div>
+            <p style="font-size:0.92rem;"><%= talent.availability %></p>
+          </div>
+          <hr />
+        <% } %>
+        <% if (talent.contact_email) { %>
+          <div class="detail-row"><span class="k">Email</span><span class="v"><a href="mailto:<%= talent.contact_email %>"><%= talent.contact_email %></a></span></div>
+        <% } %>
+        <% if (talent.phone) { %>
+          <div class="detail-row"><span class="k">Phone</span><span class="v"><%= talent.phone %></span></div>
+        <% } %>
+        <% if (talent.instagram) { %>
+          <div class="detail-row"><span class="k">Instagram</span><span class="v"><a href="<%= talent.instagram %>" target="_blank" rel="noopener">View →</a></span></div>
+        <% } %>
+        <% if (talent.website) { %>
+          <div class="detail-row"><span class="k">Website</span><span class="v"><a href="<%= talent.website %>" target="_blank" rel="noopener">Visit →</a></span></div>
+        <% } %>
+        <a href="/inquiry?talent=<%= talent.id %>" class="btn btn-primary btn-block" style="margin-top:18px;">Book <%= talent.name.split(' ')[0] %></a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

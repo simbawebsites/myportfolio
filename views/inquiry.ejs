@@ -1,0 +1,79 @@
+<%- include('partials/head') %>
+
+<div class="container form-wrap">
+  <div class="section-head" style="text-align:center;margin:0 auto 28px;">
+    <h1>Booking Inquiry</h1>
+    <p>Tell us about your project and we'll connect you with the right creative.</p>
+  </div>
+
+  <form method="post" action="/inquiry" class="form-card">
+    <% if (talent) { %>
+      <input type="hidden" name="talent_id" value="<%= talent.id %>" />
+      <div class="cred-box" style="display:flex;align-items:center;gap:14px;margin-top:0;margin-bottom:22px;">
+        <% if (talent.profile_photo) { %><img src="<%= talent.profile_photo %>" alt="" style="width:52px;height:52px;border-radius:10px;object-fit:cover;" /><% } %>
+        <div>
+          <div style="font-weight:800;color:var(--ink);font-size:1rem;">Booking: <%= talent.name %></div>
+          <div style="color:var(--ink-faint);"><%= talent.category_name %><%= talent.location ? ' · ' + talent.location : '' %></div>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="form-section-title">Your details</div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="customer_name">Your name *</label>
+        <input id="customer_name" name="customer_name" required />
+      </div>
+      <div class="field">
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" required />
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" />
+      </div>
+      <div class="field">
+        <label for="location">Project location</label>
+        <input id="location" name="location" placeholder="City, State / venue" />
+      </div>
+    </div>
+
+    <div class="form-section-title">Project details</div>
+    <div class="form-grid">
+      <% if (!talent) { %>
+        <div class="field">
+          <label for="category">Talent category</label>
+          <select id="category" name="category">
+            <option value="">Any category</option>
+            <% categories.forEach(function(c) { %>
+              <option value="<%= c.slug %>" <%= selectedCategory === c.slug ? 'selected' : '' %>><%= c.icon %> <%= c.name %></option>
+            <% }) %>
+          </select>
+        </div>
+      <% } %>
+      <div class="field">
+        <label for="project_type">Project type</label>
+        <input id="project_type" name="project_type" placeholder="Wedding, commercial, event…" />
+      </div>
+      <div class="field">
+        <label for="date_needed">Date needed</label>
+        <input id="date_needed" name="date_needed" type="date" />
+      </div>
+      <div class="field">
+        <label for="budget">Budget</label>
+        <input id="budget" name="budget" placeholder="e.g. $1,000–$2,000" />
+      </div>
+      <div class="field full">
+        <label for="message">Message / details</label>
+        <textarea id="message" name="message" placeholder="Describe your project, timeline, and what you need…"></textarea>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Send Inquiry</button>
+      <% if (talent) { %><a href="/talent/<%= talent.id %>" class="btn btn-ghost">Back to profile</a><% } else { %><a href="/browse" class="btn btn-ghost">Browse talent</a><% } %>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/footer') %>
