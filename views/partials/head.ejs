@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title + ' · Creative Talent Marketplace' : 'Creative Talent Marketplace' %></title>
+  <meta name="description" content="Book local creative talent fast — photographers, videographers, drone pilots, editors, DJs, actors, and models." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">◆</span>
+        <span class="brand-name">Creative<span>Talent</span></span>
+      </a>
+      <nav class="nav">
+        <a href="/browse" class="<%= path === '/browse' ? 'active' : '' %>">Browse Talent</a>
+        <a href="/inquiry" class="<%= path === '/inquiry' ? 'active' : '' %>">Book Talent</a>
+        <% if (currentUser) { %>
+          <% if (currentUser.role === 'admin') { %>
+            <a href="/admin" class="<%= path.startsWith('/admin') ? 'active' : '' %>">Admin</a>
+          <% } else { %>
+            <a href="/dashboard" class="<%= path === '/dashboard' ? 'active' : '' %>">My Profile</a>
+          <% } %>
+          <a href="/logout" class="btn btn-ghost">Log Out</a>
+        <% } else { %>
+          <a href="/login" class="<%= path === '/login' ? 'active' : '' %>">Log In</a>
+          <a href="/signup" class="btn btn-primary">Join as Talent</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <%- include('flash') %>

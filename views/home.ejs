@@ -1,0 +1,102 @@
+<%- include('partials/head') %>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <span class="eyebrow">◆ Local Creative Talent Marketplace</span>
+    <h1>Book Local Creative Talent Fast</h1>
+    <p class="sub">Find photographers, videographers, drone pilots, editors, DJs, actors, and models for your next project or event.</p>
+    <div class="hero-cta">
+      <a href="/browse" class="btn btn-primary">Browse Talent</a>
+      <a href="/signup" class="btn btn-dark">Join as Talent</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><strong><%= categories.length %></strong><span>Talent categories</span></div>
+      <div class="stat"><strong>Fast</strong><span>Booking inquiries</span></div>
+      <div class="stat"><strong>Local</strong><span>Vetted creatives</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head center">
+      <h2>Browse by category</h2>
+      <p>Whatever your project needs, there's a creative for it.</p>
+    </div>
+    <div class="cat-grid">
+      <% categories.forEach(function(c) { %>
+        <a href="/browse?category=<%= c.slug %>" class="cat-card">
+          <div class="ico"><%= c.icon %></div>
+          <h3><%= c.name %></h3>
+          <p><%= c.description %></p>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head-row">
+      <div class="section-head" style="margin-bottom:0;">
+        <h2>Featured talent</h2>
+        <p>Hand-picked creatives ready to bring your vision to life.</p>
+      </div>
+      <a href="/browse" class="btn btn-outline">View all</a>
+    </div>
+    <% if (featured.length === 0) { %>
+      <div class="empty">
+        <div class="ico">✨</div>
+        <h3>No featured talent yet</h3>
+        <p>Approved profiles will appear here soon.</p>
+      </div>
+    <% } else { %>
+      <div class="talent-grid">
+        <% featured.forEach(function(t) { %>
+          <%- include('partials/talent-card', { t: t }) %>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head center">
+      <h2>How it works</h2>
+      <p>Three simple steps from idea to booked.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Browse talent</h3>
+        <p>Search and filter local creatives by category, location, and rate.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>Submit a request</h3>
+        <p>Send a quick booking inquiry with your project details and budget.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Get connected</h3>
+        <p>The talent reaches out to confirm availability and lock in your booking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="cta-band">
+      <h2>Are you a creative pro?</h2>
+      <p>Create a free profile, showcase your portfolio, and start receiving booking inquiries from local clients.</p>
+      <div class="hero-cta">
+        <a href="/signup" class="btn btn-primary">Join as Talent</a>
+        <a href="/browse" class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,0.3);">Explore the marketplace</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

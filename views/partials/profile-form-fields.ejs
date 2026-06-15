@@ -1,0 +1,98 @@
+<div class="form-section-title">Basics</div>
+<div class="form-grid">
+  <div class="field">
+    <label for="name">Full name *</label>
+    <input id="name" name="name" required value="<%= p.name || '' %>" />
+  </div>
+  <div class="field">
+    <label for="category_id">Category *</label>
+    <select id="category_id" name="category_id" required>
+      <option value="">Choose a category…</option>
+      <% categories.forEach(function(c) { %>
+        <option value="<%= c.id %>" <%= String(p.category_id) === String(c.id) ? 'selected' : '' %>><%= c.icon %> <%= c.name %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="location">Location</label>
+    <input id="location" name="location" placeholder="City, State" value="<%= p.location || '' %>" />
+  </div>
+  <div class="field">
+    <label for="starting_rate">Starting rate</label>
+    <input id="starting_rate" name="starting_rate" placeholder="e.g. $250 / session" value="<%= p.starting_rate || '' %>" />
+  </div>
+  <div class="field full">
+    <label for="bio">Bio</label>
+    <textarea id="bio" name="bio" placeholder="Tell clients about your experience and style…"><%= p.bio || '' %></textarea>
+  </div>
+  <div class="field full">
+    <label for="services">Services offered</label>
+    <input id="services" name="services" placeholder="Weddings, Portraits, Events" value="<%= p.services || '' %>" />
+    <span class="hint">Comma-separated list.</span>
+  </div>
+  <div class="field full">
+    <label for="availability">Availability notes</label>
+    <textarea id="availability" name="availability" placeholder="When are you available?"><%= p.availability || '' %></textarea>
+  </div>
+</div>
+
+<div class="form-section-title">Photos & portfolio</div>
+<div class="form-grid">
+  <div class="field full">
+    <label for="profile_photo">Profile photo</label>
+    <input id="profile_photo" name="profile_photo" type="file" accept="image/*" />
+    <span class="hint">Upload an image, or paste a URL below.</span>
+  </div>
+  <div class="field full">
+    <label for="profile_photo_url">Profile photo URL</label>
+    <input id="profile_photo_url" name="profile_photo_url" placeholder="https://…" value="<%= (p.profile_photo && p.profile_photo.indexOf('/uploads/') !== 0) ? p.profile_photo : '' %>" />
+  </div>
+  <% if (typeof p.portfolioItems !== 'undefined' && p.portfolioItems && p.portfolioItems.length) { %>
+    <div class="field full">
+      <label>Current portfolio items</label>
+      <div class="portfolio-grid">
+        <% p.portfolioItems.forEach(function(item, i){ %>
+          <figure style="position:relative;padding:8px;background:#fff;border:1px solid var(--line);">
+            <% if (item.type === 'image') { %>
+              <img src="<%= item.url %>" alt="" style="border-radius:6px;" />
+            <% } else { %>
+              <div style="padding:18px;font-size:0.85rem;word-break:break-all;"><%= item.type === 'video' ? '🎬' : '🔗' %> <%= item.url %></div>
+            <% } %>
+            <label class="checkbox-row" style="margin-top:8px;font-size:0.82rem;">
+              <input type="checkbox" name="remove_portfolio" value="<%= i %>" /> Remove
+            </label>
+          </figure>
+        <% }) %>
+      </div>
+      <span class="hint">Check items to remove them when you save.</span>
+    </div>
+  <% } %>
+  <div class="field full">
+    <label for="portfolio_images">Add portfolio images</label>
+    <input id="portfolio_images" name="portfolio_images" type="file" accept="image/*" multiple />
+  </div>
+  <div class="field full">
+    <label for="portfolio_links">Portfolio links / videos</label>
+    <textarea id="portfolio_links" name="portfolio_links" placeholder="One URL per line (YouTube, Vimeo, website, etc.)"></textarea>
+  </div>
+</div>
+
+<div class="form-section-title">Contact & links</div>
+<div class="form-grid">
+  <div class="field">
+    <label for="contact_email">Contact email</label>
+    <input id="contact_email" name="contact_email" type="email" value="<%= p.contact_email || '' %>" />
+  </div>
+  <div class="field">
+    <label for="phone">Phone <span class="hint">(optional)</span></label>
+    <input id="phone" name="phone" value="<%= p.phone || '' %>" />
+  </div>
+  <div class="field">
+    <label for="instagram">Instagram link</label>
+    <input id="instagram" name="instagram" placeholder="https://instagram.com/…" value="<%= p.instagram || '' %>" />
+  </div>
+  <div class="field">
+    <label for="website">Website</label>
+    <input id="website" name="website" placeholder="https://…" value="<%= p.website || '' %>" />
+  </div>
+</div>

@@ -1,0 +1,19 @@
+<article class="talent-card">
+  <a href="/talent/<%= t.id %>" class="photo">
+    <% if (t.profile_photo) { %>
+      <img src="<%= t.profile_photo %>" alt="<%= t.name %>" loading="lazy" />
+    <% } else { %>
+      <div class="placeholder"><%= t.category_icon || '◆' %></div>
+    <% } %>
+    <% if (t.featured) { %><span class="badge badge-featured">★ Featured</span><% } %>
+  </a>
+  <div class="body">
+    <span class="cat-tag"><%= t.category_name || 'Creative' %></span>
+    <h3><%= t.name %></h3>
+    <% if (t.location) { %><div class="meta">📍 <%= t.location %></div><% } %>
+    <% if (t.starting_rate) { %><div class="rate"><%= t.starting_rate %> <span>starting</span></div><% } %>
+    <div class="card-actions">
+      <a href="/talent/<%= t.id %>" class="btn btn-outline btn-block btn-sm">View Profile</a>
+    </div>
+  </div>
+</article>

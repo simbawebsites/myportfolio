@@ -1,0 +1,39 @@
+<%- include('partials/head') %>
+
+<div class="container form-wrap">
+  <div class="section-head" style="text-align:center;margin:0 auto 28px;">
+    <h1>Join as Talent</h1>
+    <p>Create your free profile and start receiving booking inquiries. New profiles are reviewed by an admin before going live.</p>
+  </div>
+
+  <form method="post" action="/signup" enctype="multipart/form-data" class="form-card">
+    <% if (errors && errors.length) { %>
+      <div class="errors">
+        <ul><% errors.forEach(function(e){ %><li><%= e %></li><% }) %></ul>
+      </div>
+    <% } %>
+
+    <div class="form-section-title">Account login</div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" required value="<%= form.email || '' %>" />
+      </div>
+      <div class="field">
+        <label for="password">Password *</label>
+        <input id="password" name="password" type="password" required minlength="6" />
+        <span class="hint">At least 6 characters.</span>
+      </div>
+    </div>
+
+    <%- include('partials/profile-form-fields', { p: form }) %>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Create my profile</button>
+      <a href="/" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+  <p class="auth-note">Already have an account? <a href="/login" style="color:var(--brand);font-weight:700;">Log in</a></p>
+</div>
+
+<%- include('partials/footer') %>

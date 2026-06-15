@@ -1,0 +1,29 @@
+<%- include('partials/head') %>
+
+<div class="container form-wrap form-narrow">
+  <div class="section-head" style="text-align:center;margin:0 auto 24px;">
+    <h1>Log In</h1>
+    <p>Access your talent profile or the admin dashboard.</p>
+  </div>
+  <form method="post" action="/login" class="form-card">
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required autofocus />
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required />
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-block">Log In</button>
+    </div>
+    <div class="cred-box">
+      <strong>Demo logins:</strong><br />
+      Admin — <code>admin@marketplace.test</code> / <code>admin123</code><br />
+      Talent — <code>maya.photo@example.com</code> / <code>password123</code>
+    </div>
+  </form>
+  <p class="auth-note">New here? <a href="/signup" style="color:var(--brand);font-weight:700;">Join as Talent</a></p>
+</div>
+
+<%- include('partials/footer') %>

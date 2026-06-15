@@ -1,0 +1,53 @@
+<%- include('partials/head') %>
+
+<section class="page-head">
+  <div class="container">
+    <h1>Browse Talent</h1>
+    <p>Discover and book local creative professionals.</p>
+    <div class="toolbar">
+      <form method="get" action="/browse">
+        <input type="search" name="q" placeholder="Search by name, location, or category…" value="<%= q %>" />
+        <select name="category">
+          <option value="">All categories</option>
+          <% categories.forEach(function(c) { %>
+            <option value="<%= c.slug %>" <%= category === c.slug ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+        <% if (q || category) { %><a href="/browse" class="btn btn-ghost">Clear</a><% } %>
+      </form>
+    </div>
+    <div class="chips">
+      <a href="/browse" class="chip <%= !category ? 'active' : '' %>">All</a>
+      <% categories.forEach(function(c) { %>
+        <a href="/browse?category=<%= c.slug %><%= q ? '&q=' + encodeURIComponent(q) : '' %>" class="chip <%= category === c.slug ? 'active' : '' %>"><%= c.icon %> <%= c.name %></a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="result-count">
+      <%= talent.length %> <%= talent.length === 1 ? 'creative' : 'creatives' %> found
+      <% if (q) { %> for "<%= q %>"<% } %>
+      <% if (category) { var cat = categories.find(function(c){return c.slug===category}); if (cat) { %> in <%= cat.name %><% } } %>
+    </div>
+    <% if (talent.length === 0) { %>
+      <div class="empty">
+        <div class="ico">🔍</div>
+        <h3>No talent found</h3>
+        <p>Try adjusting your search or filters.</p>
+        <p style="margin-top:16px;"><a href="/browse" class="btn btn-outline">Reset filters</a></p>
+      </div>
+    <% } else { %>
+      <div class="talent-grid">
+        <% talent.forEach(function(t) { %>
+          <%- include('partials/talent-card', { t: t }) %>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
